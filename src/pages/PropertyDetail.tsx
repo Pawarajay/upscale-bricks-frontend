@@ -25,7 +25,6 @@ const PropertyDetail = () => {
   });
   const [loading, setLoading] = useState(false);
 
-  // NEW: Brochure popup state
   const [showBrochurePopup, setShowBrochurePopup] = useState(false);
   const [showSuccessPopup, setShowSuccessPopup] = useState(false);
   const [brochureFormData, setBrochureFormData] = useState({
@@ -90,7 +89,7 @@ const PropertyDetail = () => {
     }, 600);
   };
 
-  // NEW: Handle brochure download form submission
+  // Brochure form submit — sends lead via Gmail, NO direct PDF download
   const handleBrochureSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!brochureFormData.name || !brochureFormData.phone || !brochureFormData.email) {
@@ -114,19 +113,7 @@ const PropertyDetail = () => {
 
     setTimeout(() => {
       window.open(gmailLink, "_blank");
-
-      // If property has a PDF, trigger download
-      if (property.pdfUrl) {
-        const link = document.createElement("a");
-        link.href = property.pdfUrl;
-        link.download = `${property.name}-Brochure.pdf`;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      }
-
+      // No direct PDF download — your team will send the brochure manually via email
       setBrochureLoading(false);
       setShowBrochurePopup(false);
       setShowSuccessPopup(true);
@@ -136,7 +123,7 @@ const PropertyDetail = () => {
 
   return (
     <Layout>
-      {/* NEW: Brochure Enquiry Popup */}
+      {/* Brochure Enquiry Popup */}
       <AnimatePresence>
         {showBrochurePopup && (
           <motion.div
@@ -155,11 +142,8 @@ const PropertyDetail = () => {
               transition={{ duration: 0.3, ease: "easeOut" }}
               className="bg-card rounded-xl shadow-2xl border border-border w-full max-w-md relative overflow-hidden"
             >
-              {/* Gold accent bar */}
               <div className="h-1 w-full bg-gold" />
-
               <div className="p-6">
-                {/* Close button */}
                 <button
                   onClick={() => setShowBrochurePopup(false)}
                   className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full bg-secondary hover:bg-secondary/80 transition-colors"
@@ -167,7 +151,6 @@ const PropertyDetail = () => {
                   <X className="w-4 h-4 text-muted-foreground" />
                 </button>
 
-                {/* Icon + Heading */}
                 <div className="flex items-center gap-3 mb-2">
                   <div className="w-10 h-10 rounded-lg bg-gold/10 flex items-center justify-center">
                     <Download className="w-5 h-5 text-gold" />
@@ -254,7 +237,7 @@ const PropertyDetail = () => {
         )}
       </AnimatePresence>
 
-      {/* NEW: Success Popup */}
+      {/* Success Popup */}
       <AnimatePresence>
         {showSuccessPopup && (
           <motion.div
@@ -273,11 +256,8 @@ const PropertyDetail = () => {
               transition={{ duration: 0.35, ease: "easeOut" }}
               className="bg-card rounded-xl shadow-2xl border border-border w-full max-w-sm relative overflow-hidden text-center"
             >
-              {/* Gold accent bar */}
               <div className="h-1 w-full bg-gold" />
-
               <div className="p-8">
-                {/* Close button */}
                 <button
                   onClick={() => setShowSuccessPopup(false)}
                   className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full bg-secondary hover:bg-secondary/80 transition-colors"
@@ -285,7 +265,6 @@ const PropertyDetail = () => {
                   <X className="w-4 h-4 text-muted-foreground" />
                 </button>
 
-                {/* Success icon */}
                 <motion.div
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
@@ -299,9 +278,10 @@ const PropertyDetail = () => {
                   Thank You for Your Interest!
                 </h3>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-6">
-                  You will receive the brochure and property details on your shared{" "}
-                  <span className="text-foreground font-medium">email address</span> and{" "}
-                  <span className="text-foreground font-medium">phone number</span> shortly.
+                  Our team will send the brochure and property details to your{" "}
+                  <span className="text-foreground font-medium">email address</span> shortly.
+                  We may also reach out on your{" "}
+                  <span className="text-foreground font-medium">phone number</span> to assist you further.
                 </p>
 
                 <Button
@@ -379,8 +359,9 @@ const PropertyDetail = () => {
                     <button
                       key={idx}
                       onClick={() => setCurrentImage(idx)}
-                      className={`w-20 h-14 rounded overflow-hidden border-2 transition-colors ${currentImage === idx ? "border-gold" : "border-transparent"
-                        }`}
+                      className={`w-20 h-14 rounded overflow-hidden border-2 transition-colors ${
+                        currentImage === idx ? "border-gold" : "border-transparent"
+                      }`}
                     >
                       <img src={img} alt="" className="w-full h-full object-cover" />
                     </button>
@@ -427,10 +408,11 @@ const PropertyDetail = () => {
                           setSelectedConfig(idx);
                           setFormData({ ...formData, configuration: config.type });
                         }}
-                        className={`px-4 py-3 rounded-lg border-2 transition-all ${selectedConfig === idx
-                          ? "border-gold bg-gold/10 text-foreground"
-                          : "border-border bg-card text-muted-foreground hover:border-gold/50"
-                          }`}
+                        className={`px-4 py-3 rounded-lg border-2 transition-all ${
+                          selectedConfig === idx
+                            ? "border-gold bg-gold/10 text-foreground"
+                            : "border-border bg-card text-muted-foreground hover:border-gold/50"
+                        }`}
                       >
                         <div className="text-left">
                           <div className="font-semibold text-sm">{config.type}</div>
@@ -484,9 +466,7 @@ const PropertyDetail = () => {
                 className="py-8 border-b border-border"
               >
                 <h2 className="heading-card text-foreground mb-4">Overview</h2>
-                <p className="text-muted-foreground leading-relaxed">
-                  {property.description}
-                </p>
+                <p className="text-muted-foreground leading-relaxed">{property.description}</p>
               </motion.div>
 
               {/* Key Highlights */}
@@ -690,7 +670,6 @@ const PropertyDetail = () => {
                     </a>
                   </Button>
 
-                  {/* UPDATED: Brochure button now opens popup instead of direct download */}
                   <Button
                     variant="outline"
                     size="lg"
